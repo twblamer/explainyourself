@@ -39,6 +39,10 @@ FROM generate_series(1, 400000) AS n;
 CREATE INDEX orders_customer_id_idx ON orders (customer_id);
 CREATE INDEX orders_status_idx ON orders (status);
 
+-- ANALYZE samples 300 rows per unit of this target, at random. At
+-- 10000 the sample is larger than either table, so it reads every row
+-- and two builds get the same statistics, hence the same estimates.
+SET default_statistics_target = 10000;
 VACUUM (FREEZE, ANALYZE);
 
 SELECT relname, relpages, reltuples::bigint
