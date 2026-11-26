@@ -1,0 +1,11 @@
+
+JOIN_ORDER(o c) HASH_JOIN(c) SEQ_SCAN(o c) NO_GATHER(o c)
+JOIN_ORDER(c o) HASH_JOIN(o) SEQ_SCAN(o c) NO_GATHER(o c)
+JOIN_ORDER(o c) HASH_JOIN(c) BITMAP_HEAP_SCAN(o) SEQ_SCAN(c) NO_GATHER(o c)
+JOIN_ORDER(o c) NESTED_LOOP_PLAIN(c) INDEX_SCAN(o public.orders_status_idx c public.customers_pkey) NO_GATHER(o c)
+JOIN_ORDER(o c) NESTED_LOOP_MEMOIZE(c) SEQ_SCAN(o) INDEX_SCAN(c public.customers_pkey) NO_GATHER(o c)
+JOIN_ORDER(o c) MERGE_JOIN_PLAIN(c) SEQ_SCAN(o c) NO_GATHER(o c)
+JOIN_ORDER(o c) HASH_JOIN(c) SEQ_SCAN(o c) GATHER((o c))
+INDEX_SCAN(o no_such_index)
+INDEX_ONLY_SCAN(c public.customers_pkey)
+SEQUENTIAL_SCAN(o)

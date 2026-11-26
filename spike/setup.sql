@@ -1,0 +1,47 @@
+-- A small skewed dataset, the same rows on every build: random() is
+-- seeded, and every INSERT reads generate_series in order.
+\set ON_ERROR_STOP on
+SELECT setseed(0.42);
+
+CREATE TABLE customers (
+    id      integer PRIMARY KEY,
+    name    text NOT NULL,
+    country text NOT NULL
+);
+
+CREATE TABLE orders (
+    id          integer PRIMARY KEY,
+    customer_id integer NOT NULL REFERENCES customers (id),
+    status      text NOT NULL,
+    created_at  date NOT NULL,
+    total       numeric(10, 2) NOT NULL
+);
+
+INSERT INTO customers
+SELECT n,
+       'customer ' || n,
+       CASE WHEN random() < 0.7 THEN 'US'
+            WHEN random() < 0.5 THEN 'DE'
+            ELSE 'TH' END
+FROM generate_series(1, 20000) AS n;
+
+-- 1% of orders are returned; a few customers place most orders.
+INSERT INTO orders
+SELECT n,
+       1 + floor(20000 * power(random(), 3))::integer,
+       CASE WHEN random() < 0.01 THEN 'returned'
+            WHEN random() < 0.10 THEN 'open'
+            ELSE 'shipped' END,
+       DATE '2025-01-01' + (n / 1000),
+       round((random() * 500)::numeric, 2)
+FROM generate_series(1, 400000) AS n;
+
+CREATE INDEX orders_customer_id_idx ON orders (customer_id);
+CREATE INDEX orders_status_idx ON orders (status);
+
+VACUUM (FREEZE, ANALYZE);
+
+SELECT relname, relpages, reltuples::bigint
+FROM pg_class
+WHERE relname IN ('customers', 'orders')
+ORDER BY relname;

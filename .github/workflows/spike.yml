@@ -1,0 +1,42 @@
+name: spike
+
+# A one-off question, not a gate: does a free hosted runner have
+# PostgreSQL 19 with pg_plan_advice, and are forced plans' numbers the
+# same on every run? Started by hand or by a change to the spike.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "spike/**"
+      - ".github/workflows/spike.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  spike:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PostgreSQL 19 from apt.postgresql.org
+        run: |
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-19
+          ls /usr/lib/postgresql/19/lib | grep -i advice
+
+      - name: Run every advice string in two fresh clusters
+        run: |
+          sh spike/run.sh /usr/lib/postgresql/19/bin "$RUNNER_TEMP/spike" \
+            | tee "$RUNNER_TEMP/spike.txt"
+
+      - name: Put the result on the run's page
+        if: always()
+        run: |
+          {
+            echo '```text'
+            cat "$RUNNER_TEMP/spike.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
