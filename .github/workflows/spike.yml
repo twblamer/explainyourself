@@ -16,7 +16,7 @@ permissions:
 jobs:
   spike:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -32,17 +32,17 @@ jobs:
           sh spike/run.sh /usr/lib/postgresql/19/bin "$RUNNER_TEMP/spike" \
             | tee "$RUNNER_TEMP/spike.txt"
 
-      - name: Force all 432 left-deep plans of a three-way join
+      - name: Repeatability, two builds, and cost against time
         run: |
-          python3 spike/three.py /usr/lib/postgresql/19/bin "$RUNNER_TEMP/three" \
-            | tee "$RUNNER_TEMP/three.txt"
+          python3 -u spike/lab.py /usr/lib/postgresql/19/bin "$RUNNER_TEMP/lab" \
+            | tee "$RUNNER_TEMP/lab.txt"
 
       - name: Put the result on the run's page
         if: always()
         run: |
           {
             echo '```text'
-            cat "$RUNNER_TEMP/three.txt"
+            cat "$RUNNER_TEMP/lab.txt"
             echo '```'
             echo '```text'
             cat "$RUNNER_TEMP/spike.txt"
