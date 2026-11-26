@@ -32,10 +32,18 @@ jobs:
           sh spike/run.sh /usr/lib/postgresql/19/bin "$RUNNER_TEMP/spike" \
             | tee "$RUNNER_TEMP/spike.txt"
 
+      - name: Force all 432 left-deep plans of a three-way join
+        run: |
+          python3 spike/three.py /usr/lib/postgresql/19/bin "$RUNNER_TEMP/three" \
+            | tee "$RUNNER_TEMP/three.txt"
+
       - name: Put the result on the run's page
         if: always()
         run: |
           {
+            echo '```text'
+            cat "$RUNNER_TEMP/three.txt"
+            echo '```'
             echo '```text'
             cat "$RUNNER_TEMP/spike.txt"
             echo '```'

@@ -49,3 +49,24 @@ SELECT relname, relpages, reltuples::bigint
 FROM pg_class
 WHERE relname IN ('customers', 'orders')
 ORDER BY relname;
+
+-- Third table for the three-way join: three items per order.
+CREATE TABLE order_items (
+    order_id   integer NOT NULL REFERENCES orders (id),
+    line       integer NOT NULL,
+    product_id integer NOT NULL,
+    quantity   integer NOT NULL,
+    PRIMARY KEY (order_id, line)
+);
+
+INSERT INTO order_items
+SELECT o, l, 1 + floor(2000 * random())::integer, 1 + floor(5 * random())::integer
+FROM generate_series(1, 400000) AS o, generate_series(1, 3) AS l;
+
+VACUUM (FREEZE, ANALYZE) order_items;
+
+-- Every page in shared buffers, so no run is a first, cold one.
+CREATE EXTENSION pg_prewarm;
+SELECT count(pg_prewarm(c.oid)) AS relations_warmed
+FROM pg_class c
+WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'i');
