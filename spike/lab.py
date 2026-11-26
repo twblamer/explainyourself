@@ -272,7 +272,9 @@ def costs(cluster, name):
     measured = {}
     for key, s in plans.items():
         again = [ran[s]] + [cluster.explain(sql, s, timed=True) for _ in range(4)]
+        # A plan close to the limit can finish once and time out the next time.
         times = [number(r"Execution Time: ([\d.]+)", text) for text in again]
+        times = [ms for ms in times if ms is not None]
         measured[key] = {
             "advice": s,
             "ms": statistics.median(times),

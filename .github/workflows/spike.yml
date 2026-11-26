@@ -34,7 +34,8 @@ jobs:
 
       - name: Repeatability, two builds, and cost against time
         run: |
-          python3 -u spike/lab.py /usr/lib/postgresql/19/bin "$RUNNER_TEMP/lab" \
+          set -o pipefail
+          python3 -u spike/lab.py /usr/lib/postgresql/19/bin "$RUNNER_TEMP/lab" 2>&1 \
             | tee "$RUNNER_TEMP/lab.txt"
 
       - name: Put the result on the run's page
